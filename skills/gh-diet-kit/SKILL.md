@@ -35,7 +35,7 @@ commands:
       - name: --concurrency
         description: Maximum number of concurrent GitHub API calls per PR for commit blob fetches; <=0 uses the package default of 10 (default: 0)
       - name: --format
-        description: Output format (json)
+        description: Output format (json, markdown, or md; default is a terminal table)
       - name: --jq
         shorthand: -q
         description: Filter JSON output using a jq expression
@@ -75,7 +75,7 @@ commands:
       - name: --clear-cache
         description: Clear the cache used for branch analysis before running (default: false)
       - name: --format
-        description: Output format (json)
+        description: Output format (json, markdown, or md; default is a terminal table)
       - name: --jq
         shorthand: -q
         description: Filter JSON output using a jq expression
@@ -107,7 +107,7 @@ commands:
       - name: --concurrency
         description: Maximum number of concurrent GitHub API calls per PR for commit blob fetches; <=0 uses the package default of 10 (default: 0)
       - name: --format
-        description: Output format (json)
+        description: Output format (json, markdown, or md; default is a terminal table)
       - name: --jq
         shorthand: -q
         description: Filter JSON output using a jq expression
@@ -152,7 +152,7 @@ commands:
         shorthand: -R
         description: Repository in "[HOST/]OWNER/REPO" format (default: current repository)
       - name: --format
-        description: Output format (json)
+        description: Output format (json, markdown, or md; default is a terminal table)
       - name: --jq
         shorthand: -q
         description: Filter JSON output using a jq expression
@@ -169,7 +169,7 @@ commands:
     usage: gh diet-kit lfs detect [flags]
     flags:
       - name: --format
-        description: Output format (json)
+        description: Output format (json, markdown, md, or sarif; default is a terminal table)
       - name: --jq
         shorthand: -q
         description: Filter JSON output using a jq expression
@@ -193,7 +193,7 @@ commands:
     usage: gh diet-kit tree detect [flags]
     flags:
       - name: --format
-        description: Output format (json)
+        description: Output format (json, markdown, or md; default is a terminal table)
       - name: --jq
         shorthand: -q
         description: Filter JSON output using a jq expression
@@ -217,7 +217,7 @@ commands:
     usage: gh diet-kit lfs estimate [path...] [flags]
     flags:
       - name: --format
-        description: Output format (json)
+        description: Output format (json, markdown, or md; default is a terminal table)
       - name: --jq
         shorthand: -q
         description: Filter JSON output using a jq expression
@@ -267,7 +267,7 @@ commands:
       - name: --fields
         description: Comma-separated list of output fields to display (default all default fields)
       - name: --format
-        description: Output format (json)
+        description: Output format (json, markdown, or md; default is a terminal table)
       - name: --jq
         shorthand: -q
         description: Filter JSON output using a jq expression
@@ -342,6 +342,10 @@ gh diet-kit
 ```
 
 ## Commands
+
+Use `--format markdown` (alias `md`) on commands with `--format` for a Markdown
+table. Omit the flag for a terminal table. Use `--format json` with `--jq` or
+`--template`.
 
 ### `gh diet-kit`
 
@@ -443,6 +447,9 @@ gh diet-kit lfs detect -R owner/repo
 gh diet-kit lfs detect -R owner/repo --threshold 50MB
 gh diet-kit lfs detect -R owner/repo --sort size --order desc
 gh diet-kit lfs detect -R owner/repo --format json | jq '.[] | .path'
+
+# Output a Markdown table
+gh diet-kit lfs detect -R owner/repo --format markdown
 ```
 
 ### `gh diet-kit lfs estimate`

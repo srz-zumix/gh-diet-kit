@@ -5,7 +5,6 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/cli/cli/v2/pkg/cmdutil"
 	"github.com/dustin/go-humanize"
 	"github.com/srz-zumix/go-gh-extension/pkg/render"
 )
@@ -72,9 +71,9 @@ type Renderer struct {
 	*render.Renderer
 }
 
-// NewRenderer creates a new Renderer with the provided exporter and default IOStreams.
-func NewRenderer(ex cmdutil.Exporter) *Renderer {
-	return &Renderer{render.NewRenderer(ex)}
+// NewRenderer creates a new Renderer with the provided options and default IOStreams.
+func NewRenderer(options render.RendererOptions) *Renderer {
+	return &Renderer{render.NewRenderer(options)}
 }
 
 type lfsCandidateFieldGetter func(c *LFSCandidate) string
@@ -245,14 +244,26 @@ func (r *Renderer) RenderLFSSavingEstimates(estimates []*LFSSavingEstimate, summ
 	}
 
 	if summary != nil {
-		r.WriteLine("")
-		r.WriteLine("Summary:")
-		r.WriteLine("  Candidates:       " + humanize.Comma(int64(summary.CandidateCount)))
-		r.WriteLine("  Current size:     " + humanize.Bytes(summary.TotalCurrentSize))
-		if summary.HistoryScanned {
-			r.WriteLine("  Est. total size:  " + humanize.Bytes(summary.TotalEstimatedSize))
+		if !r.Markdown {
+			r.WriteLine("")
 		}
-		r.WriteLine("  Est. git saving:  " + humanize.Bytes(summary.TotalEstimatedSaving))
+		r.WriteLine("Summary:")
+		if r.Markdown {
+			r.WriteLine("")
+		}
+		writeSummaryItem := func(label, value string) {
+			if r.Markdown {
+				r.WriteLine("- " + label + ": " + value)
+			} else {
+				r.WriteLine(fmt.Sprintf("  %-18s%s", label+":", value))
+			}
+		}
+		writeSummaryItem("Candidates", humanize.Comma(int64(summary.CandidateCount)))
+		writeSummaryItem("Current size", humanize.Bytes(summary.TotalCurrentSize))
+		if summary.HistoryScanned {
+			writeSummaryItem("Est. total size", humanize.Bytes(summary.TotalEstimatedSize))
+		}
+		writeSummaryItem("Est. git saving", humanize.Bytes(summary.TotalEstimatedSaving))
 	}
 	return nil
 }

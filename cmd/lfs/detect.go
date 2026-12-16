@@ -13,6 +13,7 @@ import (
 	"github.com/srz-zumix/go-gh-extension/pkg/cmdflags"
 	"github.com/srz-zumix/go-gh-extension/pkg/logger"
 	"github.com/srz-zumix/go-gh-extension/pkg/parser"
+	"github.com/srz-zumix/go-gh-extension/pkg/render"
 )
 
 // NewDetectCmd returns the cobra.Command for the lfs detect subcommand.
@@ -24,8 +25,7 @@ func NewDetectCmd() *cobra.Command {
 	var thresholdFlag string
 	var sortFlag string
 	var orderFlag string
-	var exporter cmdutil.Exporter
-	var formatFlag string
+	var renderOptions render.RendererOptions
 
 	cmd := &cobra.Command{
 		Use:   "detect",
@@ -114,8 +114,8 @@ Output fields: PATH, SIZE, SHA`,
 				}
 			}
 
-			r := lfs.NewRenderer(exporter)
-			if formatFlag == "sarif" {
+			r := lfs.NewRenderer(renderOptions)
+			if renderOptions.Format == "sarif" {
 				return r.RenderLFSCandidatesAsSARIF(candidates)
 			}
 			return r.RenderLFSCandidates(candidates, nil)
@@ -128,8 +128,6 @@ Output fields: PATH, SIZE, SHA`,
 	f.StringVar(&thresholdFlag, "threshold", "10MB", "Minimum file size to report as an LFS candidate (e.g. 50MB, 1GB, 10000000)")
 	cmdutil.StringEnumFlag(cmd, &sortFlag, "sort", "", "", []string{"size", "path"}, "Sort by field: size, path")
 	cmdutil.StringEnumFlag(cmd, &orderFlag, "order", "", "asc", []string{"asc", "desc"}, "Sort order: asc, desc")
-	if err := cmdflags.AddFormatFlags(cmd, &exporter, &formatFlag, "", []string{"sarif"}); err != nil {
-		panic(err)
-	}
+	cmdflags.AddFormatFlags(cmd, &renderOptions, "", []string{render.FormatMarkdown, render.FormatMarkdownShort, "sarif"})
 	return cmd
 }

@@ -5,12 +5,13 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/cli/cli/v2/pkg/cmdutil"
 	"github.com/spf13/cobra"
 	"github.com/srz-zumix/gh-diet-kit/pkg/dangling"
+	"github.com/srz-zumix/go-gh-extension/pkg/cmdflags"
 	"github.com/srz-zumix/go-gh-extension/pkg/gitutil"
 	"github.com/srz-zumix/go-gh-extension/pkg/logger"
 	"github.com/srz-zumix/go-gh-extension/pkg/parser"
+	"github.com/srz-zumix/go-gh-extension/pkg/render"
 )
 
 // NewLocalCmd returns the cobra.Command for the dangling local subcommand.
@@ -19,7 +20,7 @@ import (
 func NewLocalCmd() *cobra.Command {
 	var repoFlag string
 	var noReflogsFlag bool
-	var exporter cmdutil.Exporter
+	var renderOptions render.RendererOptions
 
 	cmd := &cobra.Command{
 		Use:   "local",
@@ -70,7 +71,7 @@ Output fields: SHA, MESSAGE`,
 				logger.Warn("interrupted: showing partial results", "found", len(commits))
 			}
 
-			r := dangling.NewRenderer(exporter)
+			r := dangling.NewRenderer(renderOptions)
 			return r.RenderDanglingCommits(commits, []string{"SHA", "MESSAGE"})
 		},
 	}
@@ -78,6 +79,6 @@ Output fields: SHA, MESSAGE`,
 	f := cmd.Flags()
 	f.StringVarP(&repoFlag, "repo", "R", "", "Repository in \"[HOST/]OWNER/REPO\" format (default: current repository)")
 	f.BoolVar(&noReflogsFlag, "no-reflogs", false, "Ignore reflog entries when determining local reachability")
-	cmdutil.AddFormatFlags(cmd, &exporter)
+	cmdflags.AddRendererFormatFlags(cmd, &renderOptions)
 	return cmd
 }

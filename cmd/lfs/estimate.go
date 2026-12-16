@@ -9,8 +9,10 @@ import (
 	"github.com/cli/cli/v2/pkg/cmdutil"
 	"github.com/spf13/cobra"
 	"github.com/srz-zumix/gh-diet-kit/pkg/lfs"
+	"github.com/srz-zumix/go-gh-extension/pkg/cmdflags"
 	"github.com/srz-zumix/go-gh-extension/pkg/logger"
 	"github.com/srz-zumix/go-gh-extension/pkg/parser"
+	"github.com/srz-zumix/go-gh-extension/pkg/render"
 )
 
 // NewEstimateCmd returns the cobra.Command for the lfs estimate subcommand.
@@ -23,7 +25,7 @@ func NewEstimateCmd() *cobra.Command {
 	var scanCommitsFlag int
 	var sortFlag string
 	var orderFlag string
-	var exporter cmdutil.Exporter
+	var renderOptions render.RendererOptions
 
 	cmd := &cobra.Command{
 		Use:   "estimate [path...]",
@@ -109,7 +111,7 @@ When using --format json, the output is an object with "estimates" and
 				}
 			}
 
-			r := lfs.NewRenderer(exporter)
+			r := lfs.NewRenderer(renderOptions)
 			return r.RenderLFSSavingEstimates(estimates, summary, nil)
 		},
 	}
@@ -121,6 +123,6 @@ When using --format json, the output is an object with "estimates" and
 	f.IntVar(&scanCommitsFlag, "scan-commits", 0, "Scan up to N commits per file to count historic versions (0 = current tree only, negative = all commits)")
 	cmdutil.StringEnumFlag(cmd, &sortFlag, "sort", "", "", []string{"saving", "size", "path", "versions"}, "Sort by field: saving, size, path, versions")
 	cmdutil.StringEnumFlag(cmd, &orderFlag, "order", "", "asc", []string{"asc", "desc"}, "Sort order: asc, desc")
-	cmdutil.AddFormatFlags(cmd, &exporter)
+	cmdflags.AddRendererFormatFlags(cmd, &renderOptions)
 	return cmd
 }

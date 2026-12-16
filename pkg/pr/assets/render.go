@@ -4,7 +4,6 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/cli/cli/v2/pkg/cmdutil"
 	"github.com/dustin/go-humanize"
 	"github.com/srz-zumix/go-gh-extension/pkg/render"
 )
@@ -14,9 +13,9 @@ type Renderer struct {
 	*render.Renderer
 }
 
-// NewRenderer creates a new Renderer with the provided exporter and default IOStreams.
-func NewRenderer(ex cmdutil.Exporter) *Renderer {
-	return &Renderer{render.NewRenderer(ex)}
+// NewRenderer creates a new Renderer with the provided options and default IOStreams.
+func NewRenderer(options render.RendererOptions) *Renderer {
+	return &Renderer{render.NewRenderer(options)}
 }
 
 type prAssetFieldGetter func(a *PRAsset) string

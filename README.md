@@ -37,6 +37,14 @@ For details, see [Songmu/skillsmith](https://github.com/Songmu/skillsmith).
 
 ### Commands
 
+For commands with `--format`, omit it for the default terminal table or use
+`--format markdown` (alias `md`) for a Markdown table. `--jq` and `--template`
+require `--format json`.
+
+```sh
+gh diet-kit lfs detect --format markdown
+```
+
 #### completion
 
 Generate shell completion scripts for `bash`, `zsh`, `fish`, or `powershell`.
@@ -62,7 +70,7 @@ gh diet-kit dangling blobs [flags]
 | `--clear-cache` | | `false` | Clear the per-PR and commit blob cache before running, then use cache normally |
 | `--clear-git-cache` | | `false` | Clear the git bare clone cache and re-clone before running |
 | `--concurrency` | | `0` | Maximum number of concurrent GitHub API calls per PR for commit blob fetches (`<=0` uses the package default of 10) |
-| `--format` | | table | Output format: `json` |
+| `--format` | | table | Output format: `json`, `markdown` (`md`) |
 | `--jq` | `-q` | | Filter JSON output using a jq expression |
 | `--limit` | | unlimited | Maximum number of closed PRs to inspect (ignored when `--pr` is specified) |
 | `--no-cache` | | `false` | Disable per-PR result cache; always re-process all PRs (does not clear existing cache entries) |
@@ -93,7 +101,7 @@ gh diet-kit dangling branches [flags]
 | Flag | Shorthand | Default | Description |
 | ------ | ----------- | ------- | ------------- |
 | `--clear-cache` | | | Clear the cached branch analysis data before running |
-| `--format` | | table | Output format: `json` |
+| `--format` | | table | Output format: `json`, `markdown` (`md`) |
 | `--jq` | `-q` | | Filter JSON output using a jq expression |
 | `--max-branches` | | | Limit the number of no-PR branches for which blob sizes are computed (0 = unlimited) |
 | `--max-commits` | | | Limit the number of unique commits fetched per branch for blob size computation (0 = unlimited) |
@@ -119,7 +127,7 @@ gh diet-kit dangling commits [flags]
 | `--clear-cache` | | `false` | Clear the per-PR and commit blob cache before running, then use cache normally |
 | `--clear-git-cache` | | `false` | Clear the git bare clone cache and re-clone before running |
 | `--concurrency` | | `0` | Maximum number of concurrent GitHub API calls per PR for commit blob fetches (`<=0` uses the package default of 10) |
-| `--format` | | table | Output format: `json` |
+| `--format` | | table | Output format: `json`, `markdown` (`md`) |
 | `--jq` | `-q` | | Filter JSON output using a jq expression |
 | `--limit` | | unlimited | Maximum number of closed PRs to inspect (ignored when `--pr` is specified) |
 | `--no-blob-size` | | `false` | Skip blob size computation; `SIZE` will be empty in output (reduces API calls significantly) |
@@ -154,7 +162,7 @@ gh diet-kit dangling local [flags]
 | ------ | ----------- | ------- | ------------- |
 | `--no-reflogs` | | `false` | Ignore reflog entries when determining local reachability |
 | `--repo` | `-R` | current repository | Repository in `[HOST/]OWNER/REPO` format |
-| `--format` | | table | Output format: `json` |
+| `--format` | | table | Output format: `json`, `markdown` (`md`) |
 | `--jq` | `-q` | | Filter JSON output using a jq expression |
 | `--template` | `-t` | | Format JSON output using a Go template |
 
@@ -172,7 +180,7 @@ gh diet-kit lfs detect [flags]
 
 | Flag | Shorthand | Default | Description |
 | ------ | ----------- | ------- | ------------- |
-| `--format` | | table | Output format: `json` |
+| `--format` | | table | Output format: `json`, `markdown` (`md`), `sarif` |
 | `--jq` | `-q` | | Filter JSON output using a jq expression |
 | `--order` | | `asc` | Sort order: `asc` or `desc` |
 | `--ref` | | repository default branch | Branch, tag, or commit SHA to inspect |
@@ -201,7 +209,7 @@ gh diet-kit lfs estimate [path...] [flags]
 
 | Flag | Shorthand | Default | Description |
 | ------ | ----------- | ------- | ------------- |
-| `--format` | | table | Output format: `json` |
+| `--format` | | table | Output format: `json`, `markdown` (`md`) |
 | `--jq` | `-q` | | Filter JSON output using a jq expression |
 | `--order` | | `asc` | Sort order: `asc` or `desc` |
 | `--ref` | | repository default branch | Branch, tag, or commit SHA to inspect |
@@ -245,7 +253,7 @@ gh diet-kit pr assets list [flags]
 | Flag | Shorthand | Default | Description |
 | ------ | ----------- | ------- | ------------- |
 | `--fields` | | all default fields | Comma-separated list of output fields to display |
-| `--format` | | table | Output format: `json` |
+| `--format` | | table | Output format: `json`, `markdown` (`md`) |
 | `--jq` | `-q` | | Filter JSON output using a jq expression |
 | `--max-prs` | | `0` | Maximum number of PRs to fetch when `--pr` is not specified (`0` = unlimited) |
 | `--no-file-size` | | `false` | Skip the HEAD request used to determine asset file sizes |
@@ -306,7 +314,7 @@ gh diet-kit tree detect [flags]
 
 | Flag | Shorthand | Default | Description |
 | ------ | ----------- | ------- | ------------- |
-| `--format` | | table | Output format: `json` |
+| `--format` | | table | Output format: `json`, `markdown` (`md`) |
 | `--jq` | `-q` | | Filter JSON output using a jq expression |
 | `--order` | | `asc` | Sort order: `asc` or `desc` |
 | `--ref` | | repository default branch | Branch, tag, or commit SHA to inspect |

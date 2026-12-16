@@ -11,8 +11,10 @@ import (
 	"github.com/spf13/cobra"
 	"github.com/srz-zumix/gh-diet-kit/internal/prs"
 	"github.com/srz-zumix/gh-diet-kit/pkg/dangling"
+	"github.com/srz-zumix/go-gh-extension/pkg/cmdflags"
 	"github.com/srz-zumix/go-gh-extension/pkg/logger"
 	"github.com/srz-zumix/go-gh-extension/pkg/parser"
+	"github.com/srz-zumix/go-gh-extension/pkg/render"
 )
 
 // NewCommitsCmd returns the cobra.Command for the dangling commits subcommand.
@@ -36,7 +38,7 @@ func NewCommitsCmd() *cobra.Command {
 	var concurrencyFlag int
 	var prConcurrencyFlag int
 	var noBlobSizeFlag bool
-	var exporter cmdutil.Exporter
+	var renderOptions render.RendererOptions
 
 	cmd := &cobra.Command{
 		Use:   "commits",
@@ -130,7 +132,7 @@ Output fields: SHA, PR_NUMBER, PR_URL, SIZE, MESSAGE`,
 				}
 			}
 
-			r := dangling.NewRenderer(exporter)
+			r := dangling.NewRenderer(renderOptions)
 			return r.RenderDanglingCommits(commits, nil)
 		},
 	}
@@ -152,6 +154,6 @@ Output fields: SHA, PR_NUMBER, PR_URL, SIZE, MESSAGE`,
 	f.BoolVar(&noBlobSizeFlag, "no-blob-size", false, "Skip blob size computation; SIZE will be empty in output (reduces API calls significantly)")
 	cmdutil.StringEnumFlag(cmd, &sortFlag, "sort", "", "", []string{"size", "pr_number"}, "Sort by field")
 	cmdutil.StringEnumFlag(cmd, &orderFlag, "order", "", "asc", []string{"asc", "desc"}, "Sort order")
-	cmdutil.AddFormatFlags(cmd, &exporter)
+	cmdflags.AddRendererFormatFlags(cmd, &renderOptions)
 	return cmd
 }

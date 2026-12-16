@@ -4,7 +4,6 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/cli/cli/v2/pkg/cmdutil"
 	"github.com/dustin/go-humanize"
 	"github.com/srz-zumix/go-gh-extension/pkg/render"
 )
@@ -14,9 +13,9 @@ type Renderer struct {
 	*render.Renderer
 }
 
-// NewRenderer creates a new Renderer with the provided exporter and default IOStreams.
-func NewRenderer(ex cmdutil.Exporter) *Renderer {
-	return &Renderer{render.NewRenderer(ex)}
+// NewRenderer creates a new Renderer with the provided options and default IOStreams.
+func NewRenderer(options render.RendererOptions) *Renderer {
+	return &Renderer{render.NewRenderer(options)}
 }
 
 type treeDirInfoFieldGetter func(d *TreeDirectoryInfo) string
@@ -75,12 +74,19 @@ func (r *Renderer) RenderTreeDirectoryInfo(result *TreeAnalysisResult, headers [
 		return err
 	}
 
-	r.WriteLine(fmt.Sprintf(
-		"\nTotal: %s dirs, %s files, ~%s tree objects",
+	total := fmt.Sprintf(
+		"Total: %s dirs, %s files, ~%s tree objects",
 		humanize.Comma(int64(result.TotalDirs)),
 		humanize.Comma(int64(result.TotalFiles)),
 		humanize.Bytes(uint64(result.TotalEstTreeSize)),
-	))
-	r.WriteLine(fmt.Sprintf("Max depth: %d", result.MaxDepth))
+	)
+	depth := fmt.Sprintf("Max depth: %d", result.MaxDepth)
+	if r.Markdown {
+		r.WriteLine("- " + total)
+		r.WriteLine("- " + depth)
+	} else {
+		r.WriteLine("\n" + total)
+		r.WriteLine(depth)
+	}
 	return nil
 }

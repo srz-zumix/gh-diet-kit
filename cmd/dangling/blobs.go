@@ -11,8 +11,10 @@ import (
 	"github.com/spf13/cobra"
 	"github.com/srz-zumix/gh-diet-kit/internal/prs"
 	"github.com/srz-zumix/gh-diet-kit/pkg/dangling"
+	"github.com/srz-zumix/go-gh-extension/pkg/cmdflags"
 	"github.com/srz-zumix/go-gh-extension/pkg/logger"
 	"github.com/srz-zumix/go-gh-extension/pkg/parser"
+	"github.com/srz-zumix/go-gh-extension/pkg/render"
 )
 
 // NewBlobsCmd returns the cobra.Command for the dangling blobs subcommand.
@@ -35,7 +37,7 @@ func NewBlobsCmd() *cobra.Command {
 	var clearGitCacheFlag bool
 	var concurrencyFlag int
 	var prConcurrencyFlag int
-	var exporter cmdutil.Exporter
+	var renderOptions render.RendererOptions
 
 	cmd := &cobra.Command{
 		Use:   "blobs",
@@ -136,7 +138,7 @@ Output fields: SHA, PATH, SIZE, COMMIT_SHA, PR_NUMBER, PR_URL`,
 				}
 			}
 
-			r := dangling.NewRenderer(exporter)
+			r := dangling.NewRenderer(renderOptions)
 			return r.RenderDanglingBlobs(blobs, nil)
 		},
 	}
@@ -157,6 +159,6 @@ Output fields: SHA, PATH, SIZE, COMMIT_SHA, PR_NUMBER, PR_URL`,
 	f.IntVar(&prConcurrencyFlag, "pr-concurrency", 0, "Maximum number of PRs inspected concurrently (<=0 uses the default of 4); higher values are faster but risk GitHub secondary rate limits")
 	cmdutil.StringEnumFlag(cmd, &sortFlag, "sort", "", "", []string{"size", "path", "pr_number"}, "Sort by field")
 	cmdutil.StringEnumFlag(cmd, &orderFlag, "order", "", "asc", []string{"asc", "desc"}, "Sort order")
-	cmdutil.AddFormatFlags(cmd, &exporter)
+	cmdflags.AddRendererFormatFlags(cmd, &renderOptions)
 	return cmd
 }
