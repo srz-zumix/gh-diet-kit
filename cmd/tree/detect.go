@@ -9,7 +9,9 @@ import (
 	"github.com/cli/cli/v2/pkg/cmdutil"
 	"github.com/spf13/cobra"
 	"github.com/srz-zumix/gh-diet-kit/pkg/tree"
+	"github.com/srz-zumix/go-gh-extension/pkg/cmdflags"
 	"github.com/srz-zumix/go-gh-extension/pkg/parser"
+	"github.com/srz-zumix/go-gh-extension/pkg/render"
 )
 
 // NewDetectCmd returns the cobra.Command for the tree detect subcommand.
@@ -21,7 +23,7 @@ func NewDetectCmd() *cobra.Command {
 	var thresholdFlag int
 	var sortFlag string
 	var orderFlag string
-	var exporter cmdutil.Exporter
+	var renderOptions render.RendererOptions
 
 	cmd := &cobra.Command{
 		Use:   "detect",
@@ -82,7 +84,7 @@ Output fields: PATH, DEPTH, ENTRY_COUNT, TOTAL_FILES, EST_TREE_SIZE`,
 				}
 			}
 
-			r := tree.NewRenderer(exporter)
+			r := tree.NewRenderer(renderOptions)
 			if renderErr := r.RenderTreeDirectoryInfo(result, nil); renderErr != nil {
 				return renderErr
 			}
@@ -99,6 +101,6 @@ Output fields: PATH, DEPTH, ENTRY_COUNT, TOTAL_FILES, EST_TREE_SIZE`,
 	f.IntVar(&thresholdFlag, "threshold", 1, "Minimum number of direct entries in a directory to report (must be >= 1)")
 	cmdutil.StringEnumFlag(cmd, &sortFlag, "sort", "", "", []string{"entry-count", "total-files", "est-size", "depth", "path"}, "Sort by field: entry-count, total-files, est-size, depth, path")
 	cmdutil.StringEnumFlag(cmd, &orderFlag, "order", "", "asc", []string{"asc", "desc"}, "Sort order: asc, desc")
-	cmdutil.AddFormatFlags(cmd, &exporter)
+	cmdflags.AddRendererFormatFlags(cmd, &renderOptions)
 	return cmd
 }

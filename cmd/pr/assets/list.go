@@ -8,9 +8,11 @@ import (
 	"github.com/dustin/go-humanize"
 	"github.com/spf13/cobra"
 	"github.com/srz-zumix/gh-diet-kit/pkg/pr/assets"
+	"github.com/srz-zumix/go-gh-extension/pkg/cmdflags"
 	"github.com/srz-zumix/go-gh-extension/pkg/gh"
 	"github.com/srz-zumix/go-gh-extension/pkg/logger"
 	"github.com/srz-zumix/go-gh-extension/pkg/parser"
+	"github.com/srz-zumix/go-gh-extension/pkg/render"
 )
 
 // NewListCmd returns the cobra.Command for the pr assets list subcommand.
@@ -23,7 +25,7 @@ func NewListCmd() *cobra.Command {
 	var maxPRsFlag int
 	var fieldsFlag []string
 	var noFileSizeFlag bool
-	var exporter cmdutil.Exporter
+	var renderOptions render.RendererOptions
 
 	cmd := &cobra.Command{
 		Use:   "list",
@@ -69,7 +71,7 @@ Output fields: PR_NUMBER, LOCATION, LOCATION_ID, TYPE, FILENAME, FILE_SIZE, ASSE
 				return fmt.Errorf("failed to find PR assets: %w", err)
 			}
 
-			r := assets.NewRenderer(exporter)
+			r := assets.NewRenderer(renderOptions)
 			if err := r.RenderPRAssets(prAssets, fieldsFlag); err != nil {
 				return err
 			}
@@ -92,6 +94,6 @@ Output fields: PR_NUMBER, LOCATION, LOCATION_ID, TYPE, FILENAME, FILE_SIZE, ASSE
 	f.IntVar(&maxPRsFlag, "max-prs", 0, "Maximum number of PRs to fetch when --pr is not specified (0 = unlimited)")
 	f.StringSliceVar(&fieldsFlag, "fields", nil, "Comma-separated list of output fields (default: PR_NUMBER,LOCATION,LOCATION_ID,TYPE,FILENAME,FILE_SIZE,ASSET_URL)")
 	f.BoolVar(&noFileSizeFlag, "no-file-size", false, "Skip the HEAD request used to determine asset file sizes")
-	cmdutil.AddFormatFlags(cmd, &exporter)
+	cmdflags.AddRendererFormatFlags(cmd, &renderOptions)
 	return cmd
 }
